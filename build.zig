@@ -33,5 +33,7 @@ pub fn build(b: *std.Build) void {
             .imports = &.{.{ .name = "ip2proxy", .module = ip2proxy }},
         }),
     });
-    example_step.dependOn(&b.addInstallArtifact(lookup, .{}).step);
+    const install_example = b.addInstallArtifact(lookup, .{});
+    b.getInstallStep().dependOn(&install_example.step);
+    example_step.dependOn(&install_example.step);
 }

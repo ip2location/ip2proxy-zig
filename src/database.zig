@@ -245,10 +245,13 @@ fn parseHeader(bytes: []const u8) !Header {
     const column_count = bytes[1];
     if (column_count == 0 or column_count > 40) return Error.InvalidDatabase;
 
+    // The row must be wide enough for the last field this package carries.
+    var max_slot: u8 = 1;
+    for (fields.positions) |slots| max_slot = @max(max_slot, slots[package - 1]);
+    if (column_count < max_slot) return Error.InvalidDatabase;
+
     const year: u16 = @as(u16, 2000) + bytes[2];
     const product_code = bytes[29];
-    // Product code 1 marks an IP2Location file, which has a different layout.
-    if (product_code == 1) return Error.InvalidDatabase;
     // IP2Proxy files from 2021 onwards carry product code 2. Older ones have 0.
     if (product_code != 2 and year >= 2021) return Error.InvalidDatabase;
 
@@ -302,7 +305,7 @@ fn addressToNumber(address: Io.net.IpAddress) !Parsed {
             // Teredo: 2001:0000::/32 carries the IPv4 address inverted.
             if (number >> 96 == 0x20010000) {
                 const last: u32 = @truncate(number);
-                if (last != 0) return .{ .version = 4, .number = clampIpv4(~last) };
+                return .{ .version = 4, .number = clampIpv4(~last) };
             }
             // IPv4-mapped: ::ffff:a.b.c.d.
             if (number >= 0x0000ffff00000000 and number <= 0x0000ffffffffffff) {
@@ -318,11 +321,20 @@ fn clampIpv4(number: u32) u32 {
 }
 
 test "rejects an IP2Location file" {
-    var header = [_]u8{0} ** 64;
+    var header: [64]u8 = @splat(0);
     header[0] = 1;
     header[1] = 2;
-    header[2] = 20;
+    header[2] = 25;
     header[29] = 1;
+    try std.testing.expectError(Error.InvalidDatabase, parseHeader(&header));
+}
+
+test "rejects a row narrower than the package needs" {
+    var header: [64]u8 = @splat(0);
+    header[0] = 12;
+    header[1] = 2;
+    header[2] = 24;
+    header[29] = 2;
     try std.testing.expectError(Error.InvalidDatabase, parseHeader(&header));
 }
 

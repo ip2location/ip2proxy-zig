@@ -5,10 +5,14 @@ IP2Proxy zig library to allow user to query an IP address if it was being used a
 - Free IP2Proxy BIN Data: [https://lite.ip2location.com](https://lite.ip2location.com)
 - Commercial IP2Proxy BIN Data: [https://www.ip2location.com/database/ip2proxy](https://www.ip2location.com/database/ip2proxy)
 
+This product includes IP2Proxy LITE data available from [https://lite.ip2location.com](https://lite.ip2location.com).
+
+Developer documentation: [https://ip2proxy-zig.readthedocs.io/en/latest/](https://ip2proxy-zig.readthedocs.io/en/latest/)
+
 ## Installation
 
 ```sh
-zig fetch --save git+https://github.com/i2location/ip2proxy-zig
+zig fetch --save git+https://github.com/ip2location/ip2proxy-zig
 ```
 
 Then in `build.zig`:
@@ -30,10 +34,10 @@ pub fn main(init: std.process.Init) !void {
 
     const record = try db.lookup("146.70.116.130");
     std.debug.print("{s} {s} {s} {s}\n", .{
-        record.proxy_type.?,
-        record.country_code.?,
-        record.city.?,
-        record.provider.?,
+        record.proxy_type orelse "-",
+        record.country_code orelse "-",
+        record.city orelse "-",
+        record.provider orelse "-",
     });
 }
 ```
@@ -145,7 +149,7 @@ A dash stored as the proxy type means not a proxy.
 zig build test
 ```
 
-The suite runs against the PX10 sample BIN in `test/testdata` and has been cross-checked against the official IP2Proxy PHP SDK on PX2 and PX12, over IPv4 and IPv6, including provider and fraud score.
+The suite runs against the latest PX12 sample BIN from https://github.com/ip2location/sample-databases and has been cross-checked against the official IP2Proxy PHP SDK on PX2 and PX12, over IPv4 and IPv6, including provider and fraud score.
 
 ## Support
 

@@ -8,7 +8,7 @@ This library requires an IP2Proxy BIN database to function. You may download the
 - IP2Proxy Commercial BIN Data (Comprehensive): <https://www.ip2location.com/proxy-database>
 
 :::{note}
-A sample BIN file is provided in the `test/testdata` folder for testing. You are recommended to visit the above links to download the latest BIN database.
+A sample BIN file from https://github.com/ip2location/sample-databases is provided in the `test/testdata` folder for testing. You are recommended to visit the above links to download the latest BIN database.
 :::
 
 This library requires Zig 0.16.0. It memory-maps the BIN file, so the database may be larger than available RAM.
@@ -16,7 +16,7 @@ This library requires Zig 0.16.0. It memory-maps the BIN file, so the database m
 ## Installation
 
 ```sh
-zig fetch --save git+https://github.com/<org>/ip2proxy-zig
+zig fetch --save git+https://github.com/ip2location/ip2proxy-zig
 ```
 
 Then add the module in `build.zig`:

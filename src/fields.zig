@@ -1,6 +1,8 @@
 //! Field layout of the IP2Proxy BIN formats, PX1 through PX12.
 //! Taken from the official IP2Proxy SDK position table; do not hand-edit.
 
+const std = @import("std");
+
 pub const Field = enum {
     proxy_type,
     country_code,
@@ -18,7 +20,7 @@ pub const Field = enum {
     fraud_score,
 };
 
-pub const field_count = @typeInfo(Field).@"enum".fields.len;
+pub const field_count = std.enums.values(Field).len;
 
 /// A field's 4-byte slot inside a record (1-based; slot 1 is the start IP).
 /// Indexed by [field][database type - 1]; 0 means the database omits it.
